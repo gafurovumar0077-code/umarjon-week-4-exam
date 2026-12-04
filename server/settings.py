@@ -174,9 +174,9 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
         'OPTIONS': {
             'host': 'smtp.gmail.com',
-            'port': 587,
-            'username': os.getenv('EMAIL_HOST_USER'),
-            'password': os.getenv('EMAIL_HOST_PASSWORD'),
+            'port': 5432,
+            'username': 'gafurovumar0077@gmail.com',
+            'password': 'kedp ouyy ggxl hitq',
             'use_tls': True,
             'timeout': 10,
         },
