@@ -1,0 +1,3 @@
+{% if perms.Factory.view_shipment and perms.Factory.view_package %}
+    {% include "components/report_preview.html" with route="get_stock" kind="stock" icon="stock" title="Остатки мебели" description="Принятые комплекты и позиции ниже минимального остатка." link="Открыть склад" %}
+{% endif %}

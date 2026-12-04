@@ -1,0 +1,12 @@
+{% extends "layouts/public.html" %}
+{% load static %}
+{% block body_class %}public auth-page{% endblock %}
+{% block content %}
+<div class="auth-layout">
+    <div class="auth-content">{% block auth_content %}{% endblock %}</div>
+    <figure class="auth-photo">
+        <img src="{% static 'images/velora-bedroom.jpg' %}" alt="Светлая спальня из каталога Velora" width="1600" height="1046" decoding="async">
+        <figcaption>Мебель из каталога Velora</figcaption>
+    </figure>
+</div>
+{% endblock %}

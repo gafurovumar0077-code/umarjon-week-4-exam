@@ -1,0 +1,55 @@
+{% extends "layouts/base.html" %}
+{% block body_class %}app{% endblock %}
+{% block layout %}
+<div class="app-shell">
+    <button class="drawer-shade" type="button" data-close-sidebar tabindex="-1" aria-hidden="true"></button>
+    {% include "components/sidebar.html" %}
+    <div class="app-main">
+        <header class="app-top">
+            <div class="top-context">
+                <button class="icon-button menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Меню" data-toggle-sidebar hidden>
+                    {% include "components/icon.html" with name="panel" %}
+                </button>
+                <div class="top-caption"><a href="{% url 'dashboard' %}">Рабочий стол</a><span class="top-section"></span></div>
+            </div>
+            <div class="top-user">
+                <button type="button" class="command-trigger" data-open-command aria-label="Найти раздел" hidden>
+                    {% include "components/icon.html" with name="search" %}<span>Найти раздел</span><kbd data-command-key>Ctrl K</kbd>
+                </button>
+                {% include "components/theme_toggle.html" %}
+                {% if user.is_authenticated %}
+                <details class="account-menu">
+                    <summary aria-label="Меню профиля">
+                        {% if user.photo %}<img class="avatar" src="{{ user.photo.url }}" alt="" width="34" height="34" decoding="async">{% else %}<span class="avatar">{{ user.username|first|upper }}</span>{% endif %}
+                        <span class="account-name">{{ user.first_name|default:user.username }}</span>
+                        {% include "components/icon.html" with name="chevron" %}
+                    </summary>
+                    <div class="account-popover">
+                        <div class="account-identity"><strong>{{ user.get_full_name|default:user.username }}</strong><span>{{ user.email|default:user.username }}</span></div>
+                        <a href="{% url 'profile' %}">{% include "components/icon.html" with name="user" %} Мой профиль</a>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit">{% include "components/icon.html" with name="logout" %} Выйти</button>
+                        </form>
+                    </div>
+                </details>
+                {% else %}
+                    <a class="button button-small" href="{% url 'login' %}">Войти</a>
+                {% endif %}
+            </div>
+        </header>
+        <main class="workspace" id="main-content" tabindex="-1">
+            {% include "components/messages.html" %}
+            {% block content %}{% endblock %}
+            {% include "components/footer.html" %}
+        </main>
+    </div>
+</div>
+<dialog class="app-dialog command-dialog" aria-labelledby="command-title" data-command-dialog>
+    <div class="dialog-heading"><h2 id="command-title">Перейти в раздел</h2><button class="icon-button" type="button" data-close-dialog aria-label="Закрыть">{% include "components/icon.html" with name="close" %}</button></div>
+    <label class="sr-only" for="command-query">Название раздела</label>
+    <div class="command-field">{% include "components/icon.html" with name="search" %}<input id="command-query" type="search" placeholder="Введите название раздела…" autocomplete="off" autofocus></div>
+    <ul class="command-results"></ul>
+    <p class="command-empty muted" hidden>Раздел не найден.</p>
+</dialog>
+{% endblock %}

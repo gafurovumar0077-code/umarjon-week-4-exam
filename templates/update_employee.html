@@ -1,139 +1,46 @@
-{% load static %}
+{% extends "layouts/app.html" %}
 {% load l10n %}
-<!DOCTYPE html>
-<html lang="ru">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Редактирование сотрудника · Velora ERP</title>
-        <script src="{% static 'js/theme.js' %}"></script>
-        <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    </head>
-    <div class="cursor-glow"></div>
-
-<script>
-    const glow = document.querySelector(".cursor-glow");
-
-    document.addEventListener("mousemove", function(e) {
-        glow.style.left = e.clientX + "px";
-        glow.style.top = e.clientY + "px";
-        glow.style.opacity = "1";
-    });
-</script>
-    <body class="app">
-<div class="app-shell">
-<div class="sidebar">
-<a href="/dashboard/" class="brand">
-<span class="brand-mark">V</span>
-<span>VELORA<small>OPERATIONS / ERP</small>
-</span>
-</a>
-<div class="side-nav">
-<div class="nav-group">Рабочее пространство</div>
-{% if user.is_authenticated %}<a class="side-link" href="/dashboard/">
-<span class="nav-icon" aria-hidden="true">▦</span>Обзор</a>{% endif %}
-{% if perms.Factory.view_material and perms.Factory.view_furnituremodel and perms.Factory.view_furnitureset %}<a class="side-link" href="/factory/">
-<span class="nav-icon" aria-hidden="true">▤</span>Цех</a>{% endif %}
-{% if perms.Factory.view_sale and perms.Factory.view_customer and perms.Factory.view_shipment %}<a class="side-link" href="/trade/">
-<span class="nav-icon" aria-hidden="true">▥</span>Магазин</a>{% endif %}
-<div class="nav-group">Производство</div>
-{% if perms.Factory.view_material %}<a class="side-link" href="/get_materials/">
-<span class="nav-icon" aria-hidden="true">▧</span>Материалы</a>{% endif %}
-{% if perms.Factory.view_furnituremodel %}<a class="side-link" href="/get_furniture/">
-<span class="nav-icon" aria-hidden="true">▣</span>Модели мебели</a>{% endif %}
-{% if perms.Factory.view_furnitureset %}<a class="side-link" href="/get_furniture_sets/">
-<span class="nav-icon" aria-hidden="true">▦</span>Комплекты</a>{% endif %}
-{% if perms.Factory.view_purchase and perms.Factory.view_material %}<a class="side-link" href="/get_purchases/">
-<span class="nav-icon" aria-hidden="true">↓</span>Закупки материалов</a>{% endif %}
-{% if perms.Factory.view_postavshik %}<a class="side-link" href="/get_postavshiki/">
-<span class="nav-icon" aria-hidden="true">◎</span>Поставщики</a>{% endif %}
-{% if perms.Factory.view_employee %}<a class="side-link active" href="/get_employees/">
-<span class="nav-icon" aria-hidden="true">♙</span>Сотрудники</a>{% endif %}
-<div class="nav-group">Склад и продажи</div>
-{% if perms.Factory.view_shipment %}<a class="side-link" href="/get_shipments/">
-<span class="nav-icon" aria-hidden="true">⇄</span>Отправки</a>{% endif %}
-{% if perms.Factory.view_shipment and perms.Factory.view_package %}<a class="side-link" href="/get_stock/">
-<span class="nav-icon" aria-hidden="true">▤</span>Склад</a>{% endif %}
-{% if perms.Factory.view_customer %}<a class="side-link" href="/get_customers/">
-<span class="nav-icon" aria-hidden="true">♙</span>Клиенты</a>{% endif %}
-{% if perms.Factory.view_sale %}<a class="side-link" href="/get_sales/">
-<span class="nav-icon" aria-hidden="true">▥</span>Продажи</a>{% endif %}
-<div class="nav-group">Финансы</div>
-{% if perms.Factory.view_expense %}<a class="side-link" href="/get_expenses/">
-<span class="nav-icon" aria-hidden="true">−</span>Расходы</a>{% endif %}
-{% if perms.Factory.view_employee and perms.Factory.view_expense %}<a class="side-link" href="/factory_report/">
-<span class="nav-icon" aria-hidden="true">▥</span>Отчёт цеха</a>{% endif %}
-{% if perms.Factory.view_sale and perms.Factory.view_expense %}<a class="side-link" href="/report/">
-<span class="nav-icon" aria-hidden="true">▥</span>Отчёт магазина</a>{% endif %}<div class="nav-group">Аккаунт</div>
-<a class="side-link" href="/profile/">
-<span class="nav-icon">○</span>Мой профиль</a>{% if user.is_superuser %}<a class="side-link" href="/admin/">Администрирование</a>{% endif %}</div>
-<div class="side-bottom">ISTARAVSHAN · DUSHANBE<br>
-<small>Velora ERP / Student Edition</small>
+{% block title %}Редактирование сотрудника · Velora ERP{% endblock %}
+{% block section %}get_employees{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Команда</p>
+        <h1>Редактирование сотрудника</h1>
+        <p>Контакты и условия работы.</p>
+    </div>
 </div>
-</div>
-<div class="app-main">
-<div class="app-top">
-<div class="top-caption">
-<span class="live-dot">
-</span> Velora / Рабочее пространство</div>
-<div class="top-user">
-<button class="theme-toggle" type="button" aria-label="Светлая тема" title="Светлая тема">
-    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/></svg>
-    <span class="theme-label">Светлая тема</span>
-</button>
-<a href="/profile/" class="user-chip">{% if user.photo %}<img src="{{ user.photo.url }}" alt="">{% else %}<span class="avatar-mini">{{ user.username|first|upper }}</span>{% endif %}<span>{{ user.first_name|default:user.username }}</span>
-</a>
-<form method="post" action="/logout/">{% csrf_token %}<button class="button button-outline button-small">Выйти</button>
-</form>
-</div>
-</div>
-<div class="workspace">
-            <div class="page-heading">
-                <div>
-                    <p class="eyebrow">Команда</p>
-                    <h1>Редактирование сотрудника</h1>
-                    <p>Контакты и условия работы.</p>
+<div class="card form-card">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="field">
+                    <label for="id_name">Имя и фамилия</label>
+                    <input id="id_name" name="name" type="text" value="{{ employee.name }}" required maxlength="100">
+                </div>
+                <div class="field">
+                    <label for="id_phone">Телефон</label>
+                    <input id="id_phone" name="phone" type="tel" value="{{ employee.phone }}" required maxlength="13">
+                </div>
+                <div class="field">
+                    <label for="id_position">Должность</label>
+                    <input id="id_position" name="position" type="text" value="{{ employee.position }}" required maxlength="100">
+                </div>
+                <div class="field">
+                    <label for="id_salary">Оклад</label>
+                    <input id="id_salary" name="salary" type="number" value="{{ employee.salary|unlocalize }}" required min="0" step=".01">
+                </div>
+                <div class="field full-width">
+                    <label for="id_photo">Фото сотрудника</label>
+                    <input id="id_photo" name="photo" type="file" accept="image/*">
                 </div>
             </div>
-            <div class="card form-card">
-                <div class="card-body">
-                    <form method="post" enctype="multipart/form-data">
-                        {% csrf_token %}
-                        <div class="form-grid">
-                            <div class="field">
-                                <label for="id_name">Имя и фамилия</label>
-                                <input id="id_name" name="name" type="text" value="{{ employee.name }}" required maxlength="100">
-                            </div>
-                            <div class="field">
-                                <label for="id_phone">Телефон</label>
-                                <input id="id_phone" name="phone" type="tel" value="{{ employee.phone }}" required maxlength="13">
-                            </div>
-                            <div class="field">
-                                <label for="id_position">Должность</label>
-                                <input id="id_position" name="position" type="text" value="{{ employee.position }}" required maxlength="100">
-                            </div>
-                            <div class="field">
-                                <label for="id_salary">Оклад</label>
-                                <input id="id_salary" name="salary" type="number" value="{{ employee.salary|unlocalize }}" required min="0" step=".01">
-                            </div>
-                            <div class="field full-width">
-                                <label for="id_photo">Фото сотрудника</label>
-                                <input id="id_photo" name="photo" type="file" accept="image/*">
-                            </div>
-                        </div>
-                        <div class="form-actions">
-                            <button class="button" type="submit">Сохранить</button>
-                            <a class="button button-outline" href="/get_employees/">Отмена</a>
-                        </div>
-                    </form>
-                </div>
+            <div class="form-actions">
+                <button class="button" type="submit">Сохранить</button>
+                <a class="button button-outline" href="/get_employees/">Отмена</a>
             </div>
-            <div class="footer">
-                VELORA ERP <span>Производство · Склад · Продажи</span>
-            </div>
-        </div>
+        </form>
+    </div>
 </div>
-</div>
-</body>
-</html>
+{% endblock %}

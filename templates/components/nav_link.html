@@ -1,0 +1,4 @@
+{% url route as nav_url %}
+<a class="side-link" data-section-link="{{ route }}" href="{{ nav_url }}" aria-label="{{ label }}" title="{{ label }}">
+    {% include "components/icon.html" with name=icon %}<span>{{ label }}</span>
+</a>

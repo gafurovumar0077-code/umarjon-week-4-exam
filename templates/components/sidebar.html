@@ -1,0 +1,51 @@
+<aside class="sidebar" id="sidebar" aria-label="Главное меню">
+    <div class="sidebar-head">
+        {% url 'dashboard' as dashboard_url %}
+        {% include "components/brand.html" with href=dashboard_url %}
+        <button class="icon-button sidebar-close" type="button" data-close-sidebar aria-label="Закрыть меню" hidden>{% include "components/icon.html" with name="close" %}</button>
+    </div>
+    <nav class="side-nav" aria-label="Разделы Velora ERP">
+        <div class="nav-group">
+            <p class="nav-title">Рабочее пространство</p>
+            {% include "components/nav_link.html" with route="dashboard" icon="overview" label="Обзор" %}
+            {% if perms.Factory.view_material and perms.Factory.view_furnituremodel and perms.Factory.view_furnitureset %}
+                {% include "components/nav_link.html" with route="factory_dashboard" icon="factory" label="Кабинет цеха" %}
+            {% endif %}
+            {% if perms.Factory.view_sale and perms.Factory.view_customer and perms.Factory.view_shipment %}
+                {% include "components/nav_link.html" with route="trade_dashboard" icon="store" label="Кабинет магазина" %}
+            {% endif %}
+        </div>
+        {% if perms.Factory.view_material or perms.Factory.view_furnituremodel or perms.Factory.view_furnitureset or perms.Factory.view_postavshik or perms.Factory.view_employee %}
+        <div class="nav-group">
+            <p class="nav-title">Производство</p>
+            {% if perms.Factory.view_material %}{% include "components/nav_link.html" with route="get_materials" icon="layers" label="Материалы" %}{% endif %}
+            {% if perms.Factory.view_furnituremodel %}{% include "components/nav_link.html" with route="get_furniture" icon="furniture" label="Модели мебели" %}{% endif %}
+            {% if perms.Factory.view_furnitureset %}{% include "components/nav_link.html" with route="get_furniture_sets" icon="box" label="Комплекты" %}{% endif %}
+            {% if perms.Factory.view_purchase and perms.Factory.view_material %}{% include "components/nav_link.html" with route="get_purchases" icon="purchase" label="Закупки" %}{% endif %}
+            {% if perms.Factory.view_postavshik %}{% include "components/nav_link.html" with route="get_postavshiki" icon="store" label="Поставщики" %}{% endif %}
+            {% if perms.Factory.view_employee %}{% include "components/nav_link.html" with route="get_employees" icon="users" label="Сотрудники" %}{% endif %}
+        </div>
+        {% endif %}
+        {% if perms.Factory.view_shipment or perms.Factory.view_customer or perms.Factory.view_sale %}
+        <div class="nav-group">
+            <p class="nav-title">Логистика и продажи</p>
+            {% if perms.Factory.view_shipment %}{% include "components/nav_link.html" with route="get_shipments" icon="truck" label="Отправки" %}{% endif %}
+            {% if perms.Factory.view_shipment and perms.Factory.view_package %}{% include "components/nav_link.html" with route="get_stock" icon="stock" label="Склад" %}{% endif %}
+            {% if perms.Factory.view_customer %}{% include "components/nav_link.html" with route="get_customers" icon="users" label="Клиенты" %}{% endif %}
+            {% if perms.Factory.view_sale %}{% include "components/nav_link.html" with route="get_sales" icon="wallet" label="Продажи" %}{% endif %}
+        </div>
+        {% endif %}
+        {% if perms.Factory.view_expense and perms.Factory.view_material or perms.Factory.view_expense and perms.Factory.view_sale or perms.Factory.view_expense and perms.Factory.view_employee %}
+        <div class="nav-group">
+            <p class="nav-title">Финансы</p>
+            {% if perms.Factory.view_expense and perms.Factory.view_material or perms.Factory.view_expense and perms.Factory.view_sale %}{% include "components/nav_link.html" with route="get_expenses" icon="wallet" label="Расходы" %}{% endif %}
+            {% if perms.Factory.view_employee and perms.Factory.view_expense %}{% include "components/nav_link.html" with route="factory_report" icon="chart" label="Отчёт цеха" %}{% endif %}
+            {% if perms.Factory.view_sale and perms.Factory.view_expense %}{% include "components/nav_link.html" with route="report" icon="chart" label="Отчёт магазина" %}{% endif %}
+        </div>
+        {% endif %}
+    </nav>
+    <div class="sidebar-foot">
+        {% if user.is_authenticated %}{% include "components/nav_link.html" with route="profile" icon="user" label="Мой профиль" %}{% endif %}
+        {% if user.is_superuser %}{% include "components/nav_link.html" with route="admin:index" icon="shield" label="Администрирование" %}{% endif %}
+    </div>
+</aside>

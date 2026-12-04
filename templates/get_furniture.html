@@ -1,93 +1,7 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Модели мебели · Velora ERP</title>
-<script src="{% static 'js/theme.js' %}"></script>
-        <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
-<div class="cursor-glow"></div>
-
-<script>
-    const glow = document.querySelector(".cursor-glow");
-
-    document.addEventListener("mousemove", function(e) {
-        glow.style.left = e.clientX + "px";
-        glow.style.top = e.clientY + "px";
-        glow.style.opacity = "1";
-    });
-</script>
-<body class="app">
-<div class="app-shell">
-<div class="sidebar">
-<a href="/dashboard/" class="brand">
-<span class="brand-mark">V</span>
-<span>VELORA<small>OPERATIONS / ERP</small>
-</span>
-</a>
-<div class="side-nav">
-<div class="nav-group">Рабочее пространство</div>
-{% if user.is_authenticated %}<a class="side-link" href="/dashboard/">
-<span class="nav-icon" aria-hidden="true">▦</span>Обзор</a>{% endif %}
-{% if perms.Factory.view_material and perms.Factory.view_furnituremodel and perms.Factory.view_furnitureset %}<a class="side-link" href="/factory/">
-<span class="nav-icon" aria-hidden="true">▤</span>Цех</a>{% endif %}
-{% if perms.Factory.view_sale and perms.Factory.view_customer and perms.Factory.view_shipment %}<a class="side-link" href="/trade/">
-<span class="nav-icon" aria-hidden="true">▥</span>Магазин</a>{% endif %}
-<div class="nav-group">Производство</div>
-{% if perms.Factory.view_material %}<a class="side-link" href="/get_materials/">
-<span class="nav-icon" aria-hidden="true">▧</span>Материалы</a>{% endif %}
-{% if perms.Factory.view_furnituremodel %}<a class="side-link active" href="/get_furniture/">
-<span class="nav-icon" aria-hidden="true">▣</span>Модели мебели</a>{% endif %}
-{% if perms.Factory.view_furnitureset %}<a class="side-link" href="/get_furniture_sets/">
-<span class="nav-icon" aria-hidden="true">▦</span>Комплекты</a>{% endif %}
-{% if perms.Factory.view_purchase and perms.Factory.view_material %}<a class="side-link" href="/get_purchases/">
-<span class="nav-icon" aria-hidden="true">↓</span>Закупки материалов</a>{% endif %}
-{% if perms.Factory.view_postavshik %}<a class="side-link" href="/get_postavshiki/">
-<span class="nav-icon" aria-hidden="true">◎</span>Поставщики</a>{% endif %}
-{% if perms.Factory.view_employee %}<a class="side-link" href="/get_employees/">
-<span class="nav-icon" aria-hidden="true">♙</span>Сотрудники</a>{% endif %}
-<div class="nav-group">Склад и продажи</div>
-{% if perms.Factory.view_shipment %}<a class="side-link" href="/get_shipments/">
-<span class="nav-icon" aria-hidden="true">⇄</span>Отправки</a>{% endif %}
-{% if perms.Factory.view_shipment and perms.Factory.view_package %}<a class="side-link" href="/get_stock/">
-<span class="nav-icon" aria-hidden="true">▤</span>Склад</a>{% endif %}
-{% if perms.Factory.view_customer %}<a class="side-link" href="/get_customers/">
-<span class="nav-icon" aria-hidden="true">♙</span>Клиенты</a>{% endif %}
-{% if perms.Factory.view_sale %}<a class="side-link" href="/get_sales/">
-<span class="nav-icon" aria-hidden="true">▥</span>Продажи</a>{% endif %}
-<div class="nav-group">Финансы</div>
-{% if perms.Factory.view_expense %}<a class="side-link" href="/get_expenses/">
-<span class="nav-icon" aria-hidden="true">−</span>Расходы</a>{% endif %}
-{% if perms.Factory.view_employee and perms.Factory.view_expense %}<a class="side-link" href="/factory_report/">
-<span class="nav-icon" aria-hidden="true">▥</span>Отчёт цеха</a>{% endif %}
-{% if perms.Factory.view_sale and perms.Factory.view_expense %}<a class="side-link" href="/report/">
-<span class="nav-icon" aria-hidden="true">▥</span>Отчёт магазина</a>{% endif %}<div class="nav-group">Аккаунт</div>
-<a class="side-link" href="/profile/">
-<span class="nav-icon">○</span>Мой профиль</a>{% if user.is_superuser %}<a class="side-link" href="/admin/">Администрирование</a>{% endif %}</div>
-<div class="side-bottom">ISTARAVSHAN · DUSHANBE<br>
-<small>Velora ERP / Student Edition</small>
-</div>
-</div>
-<div class="app-main">
-<div class="app-top">
-<div class="top-caption">
-<span class="live-dot">
-</span> Velora / Рабочее пространство</div>
-<div class="top-user">
-<button class="theme-toggle" type="button" aria-label="Светлая тема" title="Светлая тема">
-    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/></svg>
-    <span class="theme-label">Светлая тема</span>
-</button>
-<a href="/profile/" class="user-chip">{% if user.photo %}<img src="{{ user.photo.url }}" alt="">{% else %}<span class="avatar-mini">{{ user.username|first|upper }}</span>{% endif %}<span>{{ user.first_name|default:user.username }}</span>
-</a>
-<form method="post" action="/logout/">{% csrf_token %}<button class="button button-outline button-small">Выйти</button>
-</form>
-</div>
-</div>
-<div class="workspace">
+{% extends "layouts/app.html" %}
+{% block title %}Модели мебели · Velora ERP{% endblock %}
+{% block section %}get_furniture{% endblock %}
+{% block content %}
 <div class="page-heading">
 <div>
 <h1>Модели мебели</h1>
@@ -96,19 +10,13 @@
 </div>
 <div class="toolbar">
 <form method="get" class="search">
-<input type="search" name="q" value="{{ q }}" placeholder="Поиск по названию">
+<input type="search" name="q" value="{{ q }}" placeholder="Поиск по названию" aria-label="Поиск по списку">
 <button class="button button-outline">Найти</button>
 </form>{% if perms.Factory.add_furnituremodel %}<a class="button" href="/create_furniture/">+ Добавить</a>{% endif %}</div>
-<div class="catalog-grid">{% for item in furniture %}<div class="card catalog-card">{% if item.photo %}<img class="catalog-photo" src="{{ item.photo.url }}" alt="{{ item.name }}" loading="lazy">{% else %}<div class="catalog-photo photo-placeholder">Фото не добавлено</div>{% endif %}<div class="card-body">
+<div class="catalog-grid">{% for item in furniture %}<div class="card catalog-card">{% if item.photo %}<img class="catalog-photo" src="{{ item.photo.url }}" alt="{{ item.name }}" loading="lazy">{% else %}<div class="catalog-photo photo-placeholder">{% include "components/icon.html" with name="photo" %}Фото не добавлено</div>{% endif %}<div class="card-body">
 <p class="eyebrow">{{ item.category.name }}</p>
 <h2>{{ item.name }}</h2>
 <p>Цвет: {{ item.color }}</p>
 <p>Упаковок: {{ item.packages_count }} · Минимум: {{ item.min_stock }}</p>{% if perms.Factory.view_furniturematerials %}<a class="text-link" href="/show_furniture/{{ item.id }}/">Подробнее →</a>{% endif %}</div>
 </div>{% empty %}<div class="card card-body">Ничего не найдено.</div>{% endfor %}</div>
-<div class="footer">VELORA ERP <span>Производство · Склад · Продажи</span>
-</div>
-</div>
-</div>
-</div>
-</body>
-</html>
+{% endblock %}

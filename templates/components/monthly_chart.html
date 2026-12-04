@@ -1,0 +1,6 @@
+<div class="monthly-chart" data-chart-view data-current-month="{% now 'Y-m' %}" hidden>
+    <div class="chart-controls"><label>Период <select aria-label="Период графика"><option value="3">3 месяца</option><option value="6" selected>6 месяцев</option><option value="12">12 месяцев</option></select></label><span class="chart-total" data-chart-total></span></div>
+    <div class="plot" data-chart-plot></div>
+    <p class="chart-empty" data-chart-empty role="status" hidden>За выбранный период записей нет.</p>
+</div>
+<noscript><p><a class="text-link" href="{% url route %}">{{ fallback }}</a></p></noscript>

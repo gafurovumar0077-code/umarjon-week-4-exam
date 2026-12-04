@@ -1,0 +1,5 @@
+<a class="link-tile" href="{% url route %}">
+    <span class="tile-icon">{% include "components/icon.html" with name=icon %}</span>
+    <span>{{ label }}</span>
+    {% include "components/icon.html" with name="chevron" extra="link-arrow" %}
+</a>

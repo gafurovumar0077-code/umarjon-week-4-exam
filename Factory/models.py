@@ -161,3 +161,7 @@ class Expense(models.Model):
         return self.name
     
     
+    
+class PackageTemplate(models.Model):
+    furniture = models.ForeignKey(FurnitureModel,on_delete=models.PROTECT)
+    name = models.CharField(max_length=100)

@@ -1,0 +1,6 @@
+{% load static %}
+<a class="workspace-card card{% if photo %} workspace-card-photo{% endif %}" href="{% url route %}" data-spotlight>
+    {% if photo %}<img src="{% static 'images/velora-bedroom.jpg' %}" alt="" width="1600" height="1046" decoding="async">{% endif %}
+    <span class="workspace-card-top"><span class="tile-icon">{% include "components/icon.html" with name=icon %}</span>{% include "components/icon.html" with name="up-right" extra="card-arrow" %}</span>
+    <span class="workspace-card-copy"><strong>{{ title }}</strong><span>{{ description }}</span></span>
+</a>

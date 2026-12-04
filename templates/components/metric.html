@@ -1,0 +1,8 @@
+<article class="stat{% if accent %} stat-accent{% endif %}" data-spotlight{% if metric %} data-metric="{{ metric }}" data-label="{{ label }}" data-amount="{{ raw }}" data-tone="{{ tone }}"{% endif %}>
+    <div class="stat-top"><p class="stat-label">{{ label }}</p>
+        {% if href %}<a class="stat-icon" href="{% url href %}" aria-label="{{ label }}" title="{{ label }}">{% include "components/icon.html" with name=icon %}</a>
+        {% else %}<span class="stat-icon">{% include "components/icon.html" with name=icon %}</span>{% endif %}
+    </div>
+    <strong class="stat-value" data-count-value="{{ raw|default:value }}"{% if unit %} data-unit="{{ unit }}"{% endif %}>{{ value }}{% if unit %} {{ unit }}{% endif %}</strong>
+    <span class="stat-note">{{ note }}</span>
+</article>

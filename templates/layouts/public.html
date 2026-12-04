@@ -1,0 +1,22 @@
+{% extends "layouts/base.html" %}
+{% block body_class %}public{% endblock %}
+{% block layout %}
+<header class="public-bar">
+    {% url 'home' as home_url %}
+    {% include "components/brand.html" with href=home_url %}
+    <div class="actions">
+        {% include "components/theme_toggle.html" %}
+        {% if user.is_authenticated %}
+            <a class="button button-small" href="{% url 'dashboard' %}">Рабочий кабинет {% include "components/icon.html" with name="arrow" %}</a>
+        {% else %}
+            <a class="text-link public-register" href="{% url 'register' %}">Регистрация</a>
+            <a class="button button-small" href="{% url 'login' %}">Войти {% include "components/icon.html" with name="arrow" %}</a>
+        {% endif %}
+    </div>
+</header>
+<main class="workspace public-workspace" id="main-content" tabindex="-1">
+    {% include "components/messages.html" %}
+    {% block content %}{% endblock %}
+    {% include "components/footer.html" %}
+</main>
+{% endblock %}

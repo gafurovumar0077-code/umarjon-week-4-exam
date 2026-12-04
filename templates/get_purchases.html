@@ -1,605 +1,365 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Закупки материалов · Velora ERP</title>
-    <script src="{% static 'js/theme.js' %}"></script>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% extends "layouts/app.html" %}
+{% block title %}Закупки материалов · Velora ERP{% endblock %}
+{% block section %}get_purchases{% endblock %}
+{% block content %}
+<div class="page-heading">
 
-    <style>
-        .purchase-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: 24px;
-            align-items: start;
-            margin: 24px 0;
-        }
+    <div>
+        <p class="eyebrow">Финансы производства</p>
+        <h1>Закупки материалов</h1>
+        <p>Управление закупками, оплатами и задолженностью поставщикам.</p>
+    </div>
 
-        .supplier-list {
-            display: grid;
-            gap: 16px;
-        }
+    <div class="actions">
 
-        .purchase-layout .card {
-            width: 100%;
-            max-width: none;
-            box-sizing: border-box;
-        }
 
-        .purchase-layout select,
-        .purchase-layout input {
-            width: 100%;
-            box-sizing: border-box;
-        }
 
-        .purchase-layout h2 {
-            margin-bottom: 16px;
-        }
-
-        @media (max-width: 900px) {
-            .purchase-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-</head>
-
-<body class="app">
-
-    <div class="cursor-glow"></div>
-
-    <script>
-        const glow = document.querySelector(".cursor-glow");
-
-        document.addEventListener("mousemove", function(e) {
-            glow.style.left = e.clientX + "px";
-            glow.style.top = e.clientY + "px";
-            glow.style.opacity = "1";
-        });
-    </script>
-
-    <div class="app-shell">
-
-        <div class="sidebar">
-
-            <a href="/dashboard/" class="brand">
-                <span class="brand-mark">V</span>
-                <span>
-                    VELORA
-                    <small>OPERATIONS / ERP</small>
-                </span>
+        {% if perms.Factory.add_purchase and perms.Factory.change_material %}
+            <a class="button" href="/create_purchase/">
+                + Новая закупка
             </a>
+        {% endif %}
 
-            <div class="side-nav">
+        {% if perms.Factory.view_postavshik %}
+            <a class="button button-outline" href="/get_postavshiki/">
+                Поставщики
+            </a>
+        {% endif %}
 
-                <div class="nav-group">Рабочее пространство</div>
+    </div>
 
-                {% if user.is_authenticated %}
-                    <a class="side-link" href="/dashboard/">
-                        <span class="nav-icon">▦</span>Обзор
-                    </a>
-                {% endif %}
+</div>
 
-                {% if perms.Factory.view_material and perms.Factory.view_furnituremodel and perms.Factory.view_furnitureset %}
-                    <a class="side-link" href="/factory/">
-                        <span class="nav-icon">▤</span>Цех
-                    </a>
-                {% endif %}
+<!-- Общая задолженность -->
 
-                {% if perms.Factory.view_sale and perms.Factory.view_customer and perms.Factory.view_shipment %}
-                    <a class="side-link" href="/trade/">
-                        <span class="nav-icon">▥</span>Магазин
-                    </a>
-                {% endif %}
+<div class="card">
+    <div class="card-body">
 
-                <div class="nav-group">Производство</div>
+        <p class="eyebrow">Финансовое состояние</p>
 
-                {% if perms.Factory.view_material %}
-                    <a class="side-link" href="/get_materials/">
-                        <span class="nav-icon">▧</span>Материалы
-                    </a>
-                {% endif %}
+        <h3>Общая задолженность поставщикам</h3>
 
-                {% if perms.Factory.view_furnituremodel %}
-                    <a class="side-link" href="/get_furniture/">
-                        <span class="nav-icon">▣</span>Модели мебели
-                    </a>
-                {% endif %}
+        {% if total_debt > 0 %}
 
-                {% if perms.Factory.view_furnitureset %}
-                    <a class="side-link" href="/get_furniture_sets/">
-                        <span class="nav-icon">▦</span>Комплекты
-                    </a>
-                {% endif %}
+            <p class="stat-value tone-warning">
+                {{ total_debt|floatformat:2 }} сомони
+            </p>
 
-                {% if perms.Factory.view_purchase and perms.Factory.view_material %}
-                    <a class="side-link active" href="/get_purchases/">
-                        <span class="nav-icon">↓</span>Закупки материалов
-                    </a>
-                {% endif %}
+            <p>Общая сумма, которую необходимо оплатить всем поставщикам.</p>
 
-                {% if perms.Factory.view_postavshik %}
-                    <a class="side-link" href="/get_postavshiki/">
-                        <span class="nav-icon">◎</span>Поставщики
-                    </a>
-                {% endif %}
+        {% else %}
 
-                {% if perms.Factory.view_employee %}
-                    <a class="side-link" href="/get_employees/">
-                        <span class="nav-icon">♙</span>Сотрудники
-                    </a>
-                {% endif %}
+            <p class="stat-value tone-success">
+                0 сомони
+            </p>
 
-                <div class="nav-group">Склад и продажи</div>
+            <p>Все закупки полностью оплачены.</p>
 
-                {% if perms.Factory.view_shipment %}
-                    <a class="side-link" href="/get_shipments/">
-                        <span class="nav-icon">⇄</span>Отправки
-                    </a>
-                {% endif %}
+        {% endif %}
 
-                {% if perms.Factory.view_shipment and perms.Factory.view_package %}
-                    <a class="side-link" href="/get_stock/">
-                        <span class="nav-icon">▤</span>Склад
-                    </a>
-                {% endif %}
+    </div>
+</div>
 
-                {% if perms.Factory.view_customer %}
-                    <a class="side-link" href="/get_customers/">
-                        <span class="nav-icon">♙</span>Клиенты
-                    </a>
-                {% endif %}
+<!-- Горизонтальное расположение карточек -->
 
-                {% if perms.Factory.view_sale %}
-                    <a class="side-link" href="/get_sales/">
-                        <span class="nav-icon">▥</span>Продажи
-                    </a>
-                {% endif %}
+<div class="purchase-layout">
 
-                <div class="nav-group">Финансы</div>
+    <!-- Левая сторона: поставщики -->
 
-                {% if perms.Factory.view_expense %}
-                    <a class="side-link" href="/get_expenses/">
-                        <span class="nav-icon">−</span>Расходы
-                    </a>
-                {% endif %}
+    <div>
 
-                {% if perms.Factory.view_employee and perms.Factory.view_expense %}
-                    <a class="side-link" href="/factory_report/">
-                        <span class="nav-icon">▥</span>Отчёт цеха
-                    </a>
-                {% endif %}
+        <h2>Задолженность по поставщикам</h2>
 
-                {% if perms.Factory.view_sale and perms.Factory.view_expense %}
-                    <a class="side-link" href="/report/">
-                        <span class="nav-icon">▥</span>Отчёт магазина
-                    </a>
-                {% endif %}
+        <div class="supplier-list">
 
-                <div class="nav-group">Аккаунт</div>
+            {% for supplier, debt in debts.items %}
 
-                <a class="side-link" href="/profile/">
-                    <span class="nav-icon">○</span>Мой профиль
-                </a>
+                <div class="card">
+                    <div class="card-body">
 
-                {% if user.is_superuser %}
-                    <a class="side-link" href="/admin/">
-                        Администрирование
-                    </a>
-                {% endif %}
+                        <p class="eyebrow">Поставщик</p>
 
-            </div>
+                        <h3>{{ supplier.name }}</h3>
 
-            <div class="side-bottom">
-                ISTARAVSHAN · DUSHANBE<br>
-                <small>Velora ERP / Student Edition</small>
-            </div>
+                        <p>Телефон: {{ supplier.phone }}</p>
+
+                        <p>Адрес: {{ supplier.address }}</p>
+
+                        <p>Осталось оплатить:</p>
+
+                        {% if debt > 0 %}
+
+                            <h2 class="tone-warning">
+                                {{ debt|floatformat:2 }} сомони
+                            </h2>
+
+                            <p class="tone-warning">
+                                Есть задолженность
+                            </p>
+
+                        {% else %}
+
+                            <h2 class="tone-success">
+                                0 сомони
+                            </h2>
+
+                            <p class="tone-success">
+                                Полностью оплачено
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            {% empty %}
+
+                <div class="card">
+                    <div class="card-body">
+                        <p>Закупок у поставщиков пока нет.</p>
+                    </div>
+                </div>
+
+            {% endfor %}
 
         </div>
 
-        <div class="workspace">
+    </div>
 
-            <div class="page-heading">
+    <!-- Правая сторона: дополнительная оплата -->
 
-                <div>
-                    <p class="eyebrow">Финансы производства</p>
-                    <h1>Закупки материалов</h1>
-                    <p>Управление закупками, оплатами и задолженностью поставщикам.</p>
-                </div>
+    <div>
 
-                <div class="actions">
+        <h2>Дополнительная оплата</h2>
 
-                    <button class="theme-toggle" type="button" aria-label="Переключить тему">
+        <div class="card form-card">
 
-                        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4"/>
-                            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
-                        </svg>
+            <div class="card-body">
 
-                        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>
-                        </svg>
+                {% if perms.Factory.change_purchase and total_debt > 0 %}
 
-                        <span class="theme-label">Светлая тема</span>
+                    <form method="POST" action="/get_purchases/">
 
-                    </button>
+                        {% csrf_token %}
 
-                    {% if perms.Factory.add_purchase and perms.Factory.change_material %}
-                        <a class="button" href="/create_purchase/">
-                            + Новая закупка
-                        </a>
-                    {% endif %}
+                        <div class="form-grid">
 
-                    {% if perms.Factory.view_postavshik %}
-                        <a class="button button-outline" href="/get_postavshiki/">
-                            Поставщики
-                        </a>
-                    {% endif %}
+                            <div class="field full-width">
 
-                </div>
+                                <label for="id_purchase">
+                                    Выберите закупку
+                                </label>
 
-            </div>
+                                <select id="id_purchase" name="purchase" required>
 
-            <!-- Общая задолженность -->
+                                    <option value="">
+                                        Выберите закупку
+                                    </option>
 
-            <div class="card">
-                <div class="card-body">
+                                    {% for i in purchases %}
 
-                    <p class="eyebrow">Финансовое состояние</p>
+                                        {% if i.debt > 0 %}
 
-                    <h3>Общая задолженность поставщикам</h3>
+                                            <option value="{{ i.id }}" data-debt="{{ i.debt|floatformat:'2u' }}">
 
-                    {% if total_debt > 0 %}
+                                                {{ i.postavshik.name }} —
+                                                {{ i.material.name }} —
+                                                №{{ i.id }} —
+                                                Долг: {{ i.debt|floatformat:2 }} с.
 
-                        <h1 style="color: #d19a55;">
-                            {{ total_debt|floatformat:2 }} сомони
-                        </h1>
+                                            </option>
 
-                        <p>Общая сумма, которую необходимо оплатить всем поставщикам.</p>
+                                        {% endif %}
 
-                    {% else %}
+                                    {% endfor %}
 
-                        <h1 style="color: #45a875;">
-                            0 сомони
-                        </h1>
+                                </select>
 
-                        <p>Все закупки полностью оплачены.</p>
-
-                    {% endif %}
-
-                </div>
-            </div>
-
-            <!-- Горизонтальное расположение карточек -->
-
-            <div class="purchase-layout">
-
-                <!-- Левая сторона: поставщики -->
-
-                <div>
-
-                    <h2>Задолженность по поставщикам</h2>
-
-                    <div class="supplier-list">
-
-                        {% for supplier, debt in debts.items %}
-
-                            <div class="card">
-                                <div class="card-body">
-
-                                    <p class="eyebrow">Поставщик</p>
-
-                                    <h3>{{ supplier.name }}</h3>
-
-                                    <p>Телефон: {{ supplier.phone }}</p>
-
-                                    <p>Адрес: {{ supplier.address }}</p>
-
-                                    <p>Осталось оплатить:</p>
-
-                                    {% if debt > 0 %}
-
-                                        <h2 style="color: #d19a55;">
-                                            {{ debt|floatformat:2 }} сомони
-                                        </h2>
-
-                                        <p style="color: #d19a55;">
-                                            Есть задолженность
-                                        </p>
-
-                                    {% else %}
-
-                                        <h2 style="color: #45a875;">
-                                            0 сомони
-                                        </h2>
-
-                                        <p style="color: #45a875;">
-                                            Полностью оплачено
-                                        </p>
-
-                                    {% endif %}
-
-                                </div>
                             </div>
 
-                        {% empty %}
+                            <div class="field full-width">
 
-                            <div class="card">
-                                <div class="card-body">
-                                    <p>Закупок у поставщиков пока нет.</p>
-                                </div>
+                                <label for="id_paid">
+                                    Сумма дополнительной оплаты
+                                </label>
+
+                                <input
+                                    id="id_paid"
+                                    name="paid"
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
+                                    placeholder="Введите сумму в сомони"
+                                    required
+                                >
+
                             </div>
-
-                        {% endfor %}
-
-                    </div>
-
-                </div>
-
-                <!-- Правая сторона: дополнительная оплата -->
-
-                <div>
-
-                    <h2>Дополнительная оплата</h2>
-
-                    <div class="card form-card">
-
-                        <div class="card-body">
-
-                            {% if perms.Factory.change_purchase and total_debt > 0 %}
-
-                                <form method="POST" action="/get_purchases/">
-
-                                    {% csrf_token %}
-
-                                    <div class="form-grid">
-
-                                        <div class="field full-width">
-
-                                            <label for="id_purchase">
-                                                Выберите закупку
-                                            </label>
-
-                                            <select id="id_purchase" name="purchase" required>
-
-                                                <option value="">
-                                                    Выберите закупку
-                                                </option>
-
-                                                {% for i in purchases %}
-
-                                                    {% if i.debt > 0 %}
-
-                                                        <option value="{{ i.id }}" data-debt="{{ i.debt|floatformat:'2u' }}">
-
-                                                            {{ i.postavshik.name }} —
-                                                            {{ i.material.name }} —
-                                                            №{{ i.id }} —
-                                                            Долг: {{ i.debt|floatformat:2 }} с.
-
-                                                        </option>
-
-                                                    {% endif %}
-
-                                                {% endfor %}
-
-                                            </select>
-
-                                        </div>
-
-                                        <div class="field full-width">
-
-                                            <label for="id_paid">
-                                                Сумма дополнительной оплаты
-                                            </label>
-
-                                            <input
-                                                id="id_paid"
-                                                name="paid"
-                                                type="number"
-                                                min="0.01"
-                                                step="0.01"
-                                                placeholder="Введите сумму в сомони"
-                                                required
-                                            >
-
-                                        </div>
-
-                                    </div>
-
-                                    <div class="form-actions">
-
-                                        <button class="button" type="submit">
-                                            + Добавить оплату
-                                        </button>
-
-                                    </div>
-
-                                </form>
-
-                                <script>
-                                    const purchase = document.getElementById("id_purchase");
-                                    const paid = document.getElementById("id_paid");
-
-                                    purchase.addEventListener("change", function() {
-                                        const debt = purchase.options[purchase.selectedIndex].dataset.debt;
-
-                                        if (debt) {
-                                            paid.max = debt;
-                                        } else {
-                                            paid.removeAttribute("max");
-                                        }
-
-                                        paid.value = "";
-                                    });
-                                </script>
-
-                            {% elif total_debt == 0 %}
-
-                                <h3 style="color: #45a875;">
-                                    ✓ Все долги погашены
-                                </h3>
-
-                                <p>Дополнительная оплата не требуется.</p>
-
-                            {% else %}
-
-                                <p>У вас нет разрешения на добавление оплаты.</p>
-
-                            {% endif %}
 
                         </div>
 
-                    </div>
+                        <div class="form-actions">
 
-                </div>
+                            <button class="button" type="submit">
+                                + Добавить оплату
+                            </button>
 
-            </div>
+                        </div>
 
-            <!-- История закупок -->
+                    </form>
 
-            <div class="page-heading">
+                {% elif total_debt == 0 %}
 
-                <div>
-                    <p class="eyebrow">Журнал операций</p>
-                    <h2>История закупок</h2>
-                    <p>Все закупленные материалы и состояние оплаты.</p>
-                </div>
+                    <h3 class="tone-success">
+                        ✓ Все долги погашены
+                    </h3>
 
-            </div>
+                    <p>Дополнительная оплата не требуется.</p>
 
-            <div class="card">
+                {% else %}
 
-                <div class="card-body">
+                    <p>У вас нет разрешения на добавление оплаты.</p>
 
-                    <div style="overflow-x: auto;">
+                {% endif %}
 
-                        <table>
-
-                            <thead>
-
-                                <tr>
-                                    <th>№</th>
-                                    <th>Материал</th>
-                                    <th>Поставщик</th>
-                                    <th>Количество</th>
-                                    <th>Цена за единицу</th>
-                                    <th>Общая сумма</th>
-                                    <th>Оплачено</th>
-                                    <th>Остаток долга</th>
-                                    <th>Статус</th>
-                                    <th>Дата</th>
-                                </tr>
-
-                            </thead>
-
-                            <tbody>
-
-                                {% for i in purchases %}
-
-                                    <tr>
-
-                                        <td>{{ i.id }}</td>
-
-                                        <td>{{ i.material.name }}</td>
-
-                                        <td>{{ i.postavshik.name }}</td>
-
-                                        <td>
-                                            {{ i.quantity|floatformat:"-3" }}
-                                            {{ i.material.unit }}
-                                        </td>
-
-                                        <td>
-                                            {{ i.price|floatformat:2 }} с.
-                                        </td>
-
-                                        <td>
-                                            {{ i.total_price|floatformat:2 }} с.
-                                        </td>
-
-                                        <td style="color: #45a875;">
-                                            {{ i.paid|floatformat:2 }} с.
-                                        </td>
-
-                                        <td>
-
-                                            {% if i.debt > 0 %}
-
-                                                <span style="color: #d19a55;">
-                                                    {{ i.debt|floatformat:2 }} с.
-                                                </span>
-
-                                            {% else %}
-
-                                                <span style="color: #45a875;">
-                                                    0 с.
-                                                </span>
-
-                                            {% endif %}
-
-                                        </td>
-
-                                        <td>
-
-                                            {% if i.debt == 0 %}
-
-                                                <span style="color: #45a875;">
-                                                    ✓ Оплачено
-                                                </span>
-
-                                            {% elif i.paid == 0 %}
-
-                                                <span style="color: #e05c5c;">
-                                                    Не оплачено
-                                                </span>
-
-                                            {% else %}
-
-                                                <span style="color: #d19a55;">
-                                                    Частично оплачено
-                                                </span>
-
-                                            {% endif %}
-
-                                        </td>
-
-                                        <td>
-                                            {{ i.created_at|date:"d.m.Y" }}
-                                        </td>
-
-                                    </tr>
-
-                                {% empty %}
-
-                                    <tr>
-                                        <td colspan="10">
-                                            Закупок пока нет.
-                                        </td>
-                                    </tr>
-
-                                {% endfor %}
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="footer">
-                VELORA ERP
-                <span>Производство · Склад · Продажи</span>
             </div>
 
         </div>
 
     </div>
 
-</body>
-</html>
+</div>
+
+<!-- История закупок -->
+
+<div class="page-heading">
+
+    <div>
+        <p class="eyebrow">Журнал операций</p>
+        <h2>История закупок</h2>
+        <p>Все закупленные материалы и состояние оплаты.</p>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-body">
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>№</th>
+                        <th>Материал</th>
+                        <th>Поставщик</th>
+                        <th>Количество</th>
+                        <th>Цена за единицу</th>
+                        <th>Общая сумма</th>
+                        <th>Оплачено</th>
+                        <th>Остаток долга</th>
+                        <th>Статус</th>
+                        <th>Дата</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for i in purchases %}
+
+                        <tr>
+
+                            <td>{{ i.id }}</td>
+
+                            <td>{{ i.material.name }}</td>
+
+                            <td>{{ i.postavshik.name }}</td>
+
+                            <td>
+                                {{ i.quantity|floatformat:"-3" }}
+                                {{ i.material.unit }}
+                            </td>
+
+                            <td>
+                                {{ i.price|floatformat:2 }} с.
+                            </td>
+
+                            <td>
+                                {{ i.total_price|floatformat:2 }} с.
+                            </td>
+
+                            <td class="tone-success">
+                                {{ i.paid|floatformat:2 }} с.
+                            </td>
+
+                            <td>
+
+                                {% if i.debt > 0 %}
+
+                                    <span class="tone-warning">
+                                        {{ i.debt|floatformat:2 }} с.
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="tone-success">
+                                        0 с.
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if i.debt == 0 %}
+
+                                    <span class="tone-success">
+                                        ✓ Оплачено
+                                    </span>
+
+                                {% elif i.paid == 0 %}
+
+                                    <span class="tone-danger">
+                                        Не оплачено
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="tone-warning">
+                                        Частично оплачено
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ i.created_at|date:"d.m.Y" }}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="10">
+                                Закупок пока нет.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
