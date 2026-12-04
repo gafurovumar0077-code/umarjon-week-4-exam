@@ -173,16 +173,15 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
         'OPTIONS': {
-            'host': 'smtp.gmail.com',
-            'port': 5432,
-            'username': 'gafurovumar0077@gmail.com',
-            'password': 'kedp ouyy ggxl hitq',
+            'host': 'smtp-relay.brevo.com',
+            'port': 2525,
+            'username': os.getenv('EMAIL_HOST_USER'),
+            'password': os.getenv('EMAIL_HOST_PASSWORD'),
             'use_tls': True,
             'timeout': 10,
         },
     },
 }
 
-DEFAULT_FROM_EMAIL = os.getenv('EMAIL_HOST_USER')
-
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')
 PASSWORD_RESET_TIMEOUT = 900
